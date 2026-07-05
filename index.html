@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROBIN TAXI — $TAXI on Robinhood Chain</title>
+<meta property="og:title" content="ROBIN TAXI — $TAXI" />
+<meta property="og:description" content="The fastest ride on Robinhood Chain. $TAXI — buckle up." />
+<meta property="og:image" content="./logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Inter:wght@400;600;700&display=swap');
+
+  :root {
+    --green: #00C853;
+    --green-dim: #00a846;
+    --navy: #0D1B2A;
+    --navy2: #0a1520;
+    --yellow: #F5E642;
+    --white: #F0FFF4;
+    --gray: #7a9a8a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ---- ROAD BACKGROUND ---- */
+  .road-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 60px,
+        rgba(255,255,255,0.04) 60px,
+        rgba(255,255,255,0.04) 62px
+      ),
+      linear-gradient(180deg, #0D1B2A 0%, #050e17 100%);
+    overflow: hidden;
+  }
+
+  /* Moving road dashes */
+  .road-lines {
+    position: absolute;
+    left: 50%;
+    top: -100px;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 200vh;
+    background: repeating-linear-gradient(
+      180deg,
+      var(--green) 0px,
+      var(--green) 40px,
+      transparent 40px,
+      transparent 80px
+    );
+    animation: roadMove 0.4s linear infinite;
+    opacity: 0.15;
+  }
+
+  @keyframes roadMove {
+    from { transform: translateX(-50%) translateY(0); }
+    to   { transform: translateX(-50%) translateY(80px); }
+  }
+
+  /* City glow */
+  .city-glow {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 40%;
+    background: radial-gradient(ellipse at 50% 100%, rgba(0,200,83,0.08) 0%, transparent 70%);
+  }
+
+  /* ---- CONTENT ---- */
+  .page { position: relative; z-index: 1; }
+
+  /* ---- HERO ---- */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px 60px;
+    overflow: hidden;
+  }
+
+  /* Taxi slides in from left */
+  .taxi-wrap {
+    width: min(420px, 90vw);
+    margin-bottom: 32px;
+    animation: taxiEntry 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes taxiEntry {
+    from { transform: translateX(-120vw) rotate(-4deg); opacity: 0; }
+    to   { transform: translateX(0) rotate(0deg); opacity: 1; }
+  }
+
+  /* Taxi idle bounce */
+  .taxi-img {
+    width: 100%;
+    filter: drop-shadow(0 0 40px rgba(0,200,83,0.5));
+    animation: taxiEntry 1.1s cubic-bezier(0.22, 1, 0.36, 1) both,
+               taxiBounce 2.4s ease-in-out 1.2s infinite;
+  }
+
+  @keyframes taxiBounce {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-10px); }
+  }
+
+  /* Speed lines behind taxi */
+  .speed-lines {
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 4px;
+    pointer-events: none;
+    opacity: 0;
+    animation: speedFade 0.6s ease 0.3s both;
+  }
+
+  @keyframes speedFade {
+    0%   { opacity: 0.8; }
+    100% { opacity: 0; }
+  }
+
+  .speed-lines span {
+    display: block;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    margin-bottom: 8px;
+    border-radius: 2px;
+  }
+
+  /* ---- TITLE ---- */
+  .hero-eyebrow {
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 12px;
+    animation: fadeUp 0.6s ease 1.0s both;
+  }
+
+  .hero-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(56px, 14vw, 120px);
+    line-height: 0.9;
+    letter-spacing: -2px;
+    color: var(--white);
+    text-shadow: 0 0 60px rgba(0,200,83,0.3);
+    animation: fadeUp 0.6s ease 1.1s both;
+  }
+
+  .hero-title .taxi-word {
+    color: var(--green);
+    display: block;
+  }
+
+  .hero-sub {
+    margin-top: 20px;
+    font-size: clamp(16px, 3.5vw, 22px);
+    color: rgba(240,255,244,0.7);
+    max-width: 480px;
+    line-height: 1.5;
+    animation: fadeUp 0.6s ease 1.2s both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---- CA BOX ---- */
+  .ca-section {
+    margin-top: 40px;
+    animation: fadeUp 0.6s ease 1.4s both;
+  }
+
+  .ca-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gray);
+    margin-bottom: 8px;
+  }
+
+  .ca-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0,200,83,0.07);
+    border: 1px solid rgba(0,200,83,0.25);
+    border-radius: 10px;
+    padding: 12px 16px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .ca-address {
+    font-family: monospace;
+    font-size: clamp(12px, 2.5vw, 15px);
+    color: var(--green);
+    flex: 1;
+    word-break: break-all;
+    text-align: left;
+  }
+
+  .ca-copy {
+    background: var(--green);
+    color: #05130A;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+
+  .ca-copy:hover { background: var(--green-dim); }
+  .ca-copy.copied { background: #888; }
+
+  /* ---- BUTTONS ---- */
+  .hero-btns {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    animation: fadeUp 0.6s ease 1.5s both;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+
+  .btn:hover { transform: translateY(-2px); opacity: 0.9; }
+
+  .btn-primary {
+    background: var(--green);
+    color: #05130A;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid rgba(0,200,83,0.5);
+    color: var(--green);
+  }
+
+  /* ---- TICKER ---- */
+  .ticker-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: rgba(10,21,32,0.92);
+    border-bottom: 1px solid rgba(0,200,83,0.2);
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+    font-size: 13px;
+  }
+
+  .ticker-token {
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 1px;
+  }
+
+  .ticker-chain {
+    color: var(--gray);
+    font-size: 11px;
+  }
+
+  .ticker-ca {
+    margin-left: auto;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--gray);
+    display: none;
+  }
+
+  @media (min-width: 600px) { .ticker-ca { display: block; } }
+
+  /* ---- ABOUT / MEME SECTION ---- */
+  .section {
+    padding: 80px 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .section-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--green);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(32px, 7vw, 64px);
+    line-height: 1.05;
+    margin-bottom: 20px;
+  }
+
+  .section-body {
+    font-size: 18px;
+    color: rgba(240,255,244,0.7);
+    line-height: 1.7;
+    max-width: 600px;
+    margin: 0 auto 32px;
+  }
+
+  /* ---- STATS GRID ---- */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 48px auto 0;
+    max-width: 800px;
+    padding: 0 20px;
+  }
+
+  .stat-card {
+    background: rgba(0,200,83,0.06);
+    border: 1px solid rgba(0,200,83,0.18);
+    border-radius: 12px;
+    padding: 24px 16px;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 36px;
+    color: var(--green);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--gray);
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ---- HOW TO BUY ---- */
+  .htb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 40px;
+    text-align: left;
+  }
+
+  .htb-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(0,200,83,0.15);
+    border-radius: 12px;
+    padding: 24px 20px;
+  }
+
+  .htb-num {
+    width: 36px; height: 36px;
+    background: var(--green);
+    color: #05130A;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px;
+    margin-bottom: 14px;
+  }
+
+  .htb-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--white);
+  }
+
+  .htb-card p {
+    font-size: 14px;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  .htb-card a { color: var(--green); }
+
+  /* ---- FOOTER ---- */
+  footer {
+    border-top: 1px solid rgba(0,200,83,0.1);
+    padding: 32px 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--gray);
+  }
+
+  footer a { color: var(--green); text-decoration: none; }
+
+  /* ---- DIVIDER ---- */
+  .divider {
+    width: 60px; height: 3px;
+    background: var(--green);
+    margin: 0 auto 32px;
+    border-radius: 2px;
+  }
+
+  /* ---- SCROLL REVEAL ---- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 480px) {
+    .ca-box { flex-direction: column; }
+    .ca-address { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- FIXED TICKER TOP -->
+<div class="ticker-bar">
+  <span class="ticker-token">$TAXI</span>
+  <span class="ticker-chain">Robinhood Chain</span>
+  <span class="ticker-ca" id="ticker-ca-text">CA: —</span>
+</div>
+
+<!-- ROAD BACKGROUND -->
+<div class="road-bg">
+  <div class="road-lines"></div>
+  <div class="city-glow"></div>
+</div>
+
+<!-- SPEED LINES -->
+<div class="speed-lines" aria-hidden="true">
+  <span></span><span style="width:60%;margin-left:5%"></span>
+  <span style="width:80%;margin-left:2%"></span>
+</div>
+
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero" style="padding-top:80px;">
+    <div class="taxi-wrap">
+      <img class="taxi-img" src="./logo.png" alt="Robin Taxi — $TAXI on Robinhood Chain">
+    </div>
+
+    <p class="hero-eyebrow">Robinhood Chain · GameFi · Meme</p>
+
+    <h1 class="hero-title">
+      ROBIN<span class="taxi-word">TAXI</span>
+    </h1>
+
+    <p class="hero-sub">
+      The fastest ride on Robinhood Chain.<br>
+      Buckle up — this taxi doesn't slow down.
+    </p>
+
+    <!-- CA -->
+    <div class="ca-section">
+      <p class="ca-label">Contract Address</p>
+      <div class="ca-box">
+        <span class="ca-address" id="ca-text">TBA — launching soon</span>
+        <button class="ca-copy" id="ca-btn" onclick="copyCA()">Copy</button>
+      </div>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="hero-btns">
+      <a class="btn btn-primary" href="https://fun.noxa.fi" target="_blank" rel="noopener">Buy $TAXI</a>
+      <a class="btn btn-outline" href="https://x.com" target="_blank" rel="noopener">𝕏 Twitter</a>
+      <a class="btn btn-outline" href="https://t.me" target="_blank" rel="noopener">✈ Telegram</a>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-grid reveal">
+    <div class="stat-card">
+      <div class="stat-value">1B</div>
+      <div class="stat-label">Total Supply</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">0%</div>
+      <div class="stat-label">Buy / Sell Tax</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">🔒</div>
+      <div class="stat-label">Liquidity Locked</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">🟢</div>
+      <div class="stat-label">Robinhood Chain</div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section class="section reveal">
+    <p class="section-eyebrow">About</p>
+    <div class="divider"></div>
+    <h2 class="section-title">The taxi that gives back</h2>
+    <p class="section-body">
+      Robin Hood took from the rich. Our taxi takes you straight to the moon.
+      $TAXI is a community-first meme token on Robinhood Chain —
+      no VCs, no presale, no funny business. Just vibes, speed, and green candles.
+    </p>
+  </section>
+
+  <!-- HOW TO BUY -->
+  <section class="section reveal">
+    <p class="section-eyebrow">How to Buy</p>
+    <div class="divider"></div>
+    <h2 class="section-title">Get in the taxi</h2>
+    <div class="htb-grid">
+      <div class="htb-card">
+        <div class="htb-num">1</div>
+        <h3>Get a wallet</h3>
+        <p>Install <a href="https://rabby.io" target="_blank" rel="noopener">Rabby</a> or MetaMask on your browser or phone.</p>
+      </div>
+      <div class="htb-card">
+        <div class="htb-num">2</div>
+        <h3>Add Robinhood Chain</h3>
+        <p>Chain ID: 4663 · RPC: rpc.mainnet.chain.robinhood.com</p>
+      </div>
+      <div class="htb-card">
+        <div class="htb-num">3</div>
+        <h3>Bridge ETH</h3>
+        <p>Use the <a href="https://docs.robinhood.com/chain/connecting" target="_blank" rel="noopener">official bridge</a> to get ETH on Robinhood Chain.</p>
+      </div>
+      <div class="htb-card">
+        <div class="htb-num">4</div>
+        <h3>Buy $TAXI</h3>
+        <p>Swap on <a href="https://fun.noxa.fi" target="_blank" rel="noopener">fun.noxa.fi</a> using the contract address above.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="reveal">
+    <p>$TAXI · Robinhood Chain · Independent community project</p>
+    <p style="margin-top:8px;">Not affiliated with Robinhood Markets, Inc.</p>
+    <p style="margin-top:16px;">
+      <a href="https://x.com" target="_blank" rel="noopener">Twitter</a> ·
+      <a href="https://t.me" target="_blank" rel="noopener">Telegram</a> ·
+      <a href="https://fun.noxa.fi" target="_blank" rel="noopener">Buy</a>
+    </p>
+  </footer>
+
+</div><!-- /.page -->
+
+<script>
+  // CA — swap this string when the contract is deployed
+  const CA = "TBA"; // e.g. "0x5e36..."
+  const CA_PLACEHOLDER = "TBA — launching soon";
+
+  function updateCA(addr) {
+    document.getElementById("ca-text").textContent = addr === "TBA" ? CA_PLACEHOLDER : addr;
+    document.getElementById("ticker-ca-text").textContent = addr === "TBA" ? "CA: TBA" : "CA: " + addr.slice(0,6) + "..." + addr.slice(-4);
+  }
+
+  updateCA(CA);
+
+  function copyCA() {
+    if (CA === "TBA") { alert("Contract address not yet available."); return; }
+    navigator.clipboard.writeText(CA).then(() => {
+      const btn = document.getElementById("ca-btn");
+      btn.textContent = "Copied!";
+      btn.classList.add("copied");
+      setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 2000);
+    });
+  }
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll(".reveal");
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); } });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => observer.observe(r));
+</script>
+
+</body>
+</html>
